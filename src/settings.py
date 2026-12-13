@@ -11,4 +11,7 @@ SHADOW_COLOR = (20, 18, 22)   # Тень под ногами
 
 # Игрок
 PLAYER_SPEED = 240            # Пикселей в секунду
+SPRINT_SCALE = 1.6
+CROUCHING_SCALE = 0.6
 SPRITE_SCALE = 2              # Во сколько раз увеличить пиксель-арт
+
