@@ -77,8 +77,10 @@ class Player(pygame.sprite.Sprite):
         self.rect.midbottom = self.hitbox.midbottom
 
     def update(self, dt: float):
+        keys = pygame.key.get_pressed()
         direction = self.handle_input()
-        self.move_and_collide(direction, dt)
+        is_sprinting = keys[pygame.K_LSHIFT]
+        current_speed = self.PLAYER_SPEED * (self.SPRINT_SCALE if is_sprinting else 1.0)
 
 
 class Camera25D(pygame.sprite.Group):
