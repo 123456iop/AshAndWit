@@ -50,9 +50,9 @@ class Player(pygame.sprite.Sprite):
             direction = direction.normalize()
         return direction
 
-    def move_and_collide(self, direction: pygame.math.Vector2, dt: float):
+    def move_and_collide(self, direction: pygame.math.Vector2, speed: float, dt: float):
         # Движение по X
-        self.pos.x += direction.x * PLAYER_SPEED * dt
+        self.pos.x += direction.x * speed * dt
         self.hitbox.centerx = round(self.pos.x)
         for obs in self.obstacles:
             if self.hitbox.colliderect(obs.hitbox):
@@ -63,7 +63,7 @@ class Player(pygame.sprite.Sprite):
                 self.pos.x = self.hitbox.centerx
 
         # Движение по Y
-        self.pos.y += direction.y * PLAYER_SPEED * dt
+        self.pos.y += direction.y * speed * dt
         self.hitbox.centery = round(self.pos.y)
         for obs in self.obstacles:
             if self.hitbox.colliderect(obs.hitbox):
@@ -78,9 +78,22 @@ class Player(pygame.sprite.Sprite):
 
     def update(self, dt: float):
         keys = pygame.key.get_pressed()
+
         direction = self.handle_input()
+
         is_sprinting = keys[pygame.K_LSHIFT]
-        current_speed = self.PLAYER_SPEED * (self.SPRINT_SCALE if is_sprinting else 1.0)
+        is_crouching = keys[pygame.K_LCTRL]
+
+        speed_factor = 1
+
+        if is_sprinting:
+            speed_factor = SPRINT_SCALE
+        if is_crouching:
+            speed_factor = CROUCHING_SCALE
+        #Добавил изменение скорости персонажа
+        current_speed = PLAYER_SPEED * speed_factor
+
+        self.move_and_collide(direction, current_speed, dt)
 
 
 class Camera25D(pygame.sprite.Group):
