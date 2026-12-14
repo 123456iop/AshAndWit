@@ -2,6 +2,7 @@ import pygame
 from src.settings import *
 from src.utils import load_orc_sprite
 from src.camera import Camera25D
+from src.utils import moa
 
 
 class Obstacle(pygame.sprite.Sprite):
@@ -22,9 +23,22 @@ class Obstacle(pygame.sprite.Sprite):
 
 class Player(pygame.sprite.Sprite):
     """Управляемый Красный орк."""
+
     def __init__(self, x: int, y: int, obstacles: pygame.sprite.Group):
         super().__init__()
-        self.image = load_orc_sprite("assets/orc.png", scale=SPRITE_SCALE, make_red=True)
+        self.animations = moa(
+            assets_dir="assets",
+            cols=6,
+            rows=4,
+            scale=SPRITE_SCALE,
+            make_red=True,
+        )
+        self.row = 0
+        self.frame_idx = 0
+        self.anim_timer = 0.0
+        self.frame_duration = 0.11
+
+        self.image = self.animations[self.row][self.frame_idx]
         self.rect = self.image.get_rect(center=(x, y))
 
         # Хитбокс ног (уже и ниже, чем весь спрайт)
@@ -50,6 +64,26 @@ class Player(pygame.sprite.Sprite):
         if direction.length() > 0:
             direction = direction.normalize()
         return direction
+
+    def animate(self, direction: pygame.math.Vector2, speed_factor: float, dt: float):
+        is_moving = direction.length() > 0
+
+        if is_moving:
+            if abs(direction.y) >= abs(direction.x):
+                self.row = 0 if direction.y > 0 else 1
+            else:
+                self.row = 2 if direction.x < 0 else 3
+
+            self.anim_timer += dt * speed_factor
+            if self.anim_timer >= self.frame_duration:
+                self.anim_timer %= self.frame_duration
+                self.frame_idx = (self.frame_idx + 1) % len(self.animations[self.row])
+        else:
+            self.frame_idx = 0
+            self.anim_timer = 0.0
+
+        self.image = self.animations[self.row][self.frame_idx]
+        self.rect = self.image.get_rect(midbottom=self.hitbox.midbottom)
 
     def move_and_collide(self, direction: pygame.math.Vector2, speed: float, dt: float):
         # Движение по X
@@ -86,16 +120,15 @@ class Player(pygame.sprite.Sprite):
         is_crouching = keys[pygame.K_LCTRL]
 
         speed_factor = 1
-
         if is_sprinting:
             speed_factor = SPRINT_SCALE
         if is_crouching:
             speed_factor = CROUCHING_SCALE
-        #Добавил изменение скорости персонажа
+
         current_speed = PLAYER_SPEED * speed_factor
 
         self.move_and_collide(direction, current_speed, dt)
-
+        self.animate(direction, speed_factor, dt)
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
