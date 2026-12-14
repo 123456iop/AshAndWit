@@ -12,6 +12,7 @@ class Camera25D(pygame.sprite.Group):
         self.display_surface = pygame.display.get_surface()
         self.offset = pygame.math.Vector2()
 
+
     def draw_floor_grid(self):
         tile_size = 64
         start_x = -int(self.offset.x) % tile_size
@@ -43,3 +44,4 @@ class Camera25D(pygame.sprite.Group):
 
             offset_pos = sprite.rect.topleft - self.offset
             self.display_surface.blit(sprite.image, offset_pos)
+            pygame.draw.rect(self.display_surface, "red", sprite.hitbox.move(-self.offset), 2)

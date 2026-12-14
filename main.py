@@ -41,10 +41,9 @@ class Player(pygame.sprite.Sprite):
         self.image = self.animations[self.row][self.frame_idx]
         self.rect = self.image.get_rect(center=(x, y))
 
-        # Хитбокс ног (уже и ниже, чем весь спрайт)
-        self.hitbox = pygame.Rect(0, 0, self.rect.width * 0.5, self.rect.height * 0.25)
+         #Хитбокс ног (уже и ниже, чем весь спрайт)
+        self.hitbox = pygame.Rect(0, 0, self.rect.width * PLAYER_HB_WIDTH, self.rect.height * 0.5)
         self.hitbox.midbottom = self.rect.midbottom
-
         self.pos = pygame.math.Vector2(self.hitbox.center)
         self.obstacles = obstacles
 
