@@ -38,14 +38,28 @@ class Player(pygame.sprite.Sprite):
         self.anim_timer = 0.0
         self.frame_duration = 0.11
 
+        self.hb_height_ratio = globals().get("PLAYER_HB_HEIGHT", 0.72)
+        self.hb_offset_y = globals().get("PLAYER_HB_OFFSET_Y", -12)
+
         self.image = self.animations[self.row][self.frame_idx]
         self.rect = self.image.get_rect(center=(x, y))
 
-         #Хитбокс ног (уже и ниже, чем весь спрайт)
-        self.hitbox = pygame.Rect(0, 0, self.rect.width * PLAYER_HB_WIDTH, self.rect.height * 0.5)
-        self.hitbox.midbottom = self.rect.midbottom
+        # Хитбокс по ширине уже кадра, но поднят на тело и голову орка
+        hb_w = int(self.rect.width * PLAYER_HB_WIDTH)
+        hb_h = int(self.rect.height * self.hb_height_ratio)
+        self.hitbox = pygame.Rect(0, 0, hb_w, hb_h)
+        self.hitbox.center = (
+            self.rect.centerx,
+            self.rect.centery + self.hb_offset_y,
+        )
         self.pos = pygame.math.Vector2(self.hitbox.center)
         self.obstacles = obstacles
+
+    def _sync_rect_to_hitbox(self):
+        self.rect.center = (
+            self.hitbox.centerx,
+            self.hitbox.centery - self.hb_offset_y,
+        )
 
     def handle_input(self) -> pygame.math.Vector2:
         keys = pygame.key.get_pressed()
@@ -82,7 +96,7 @@ class Player(pygame.sprite.Sprite):
             self.anim_timer = 0.0
 
         self.image = self.animations[self.row][self.frame_idx]
-        self.rect = self.image.get_rect(midbottom=self.hitbox.midbottom)
+        self._sync_rect_to_hitbox()
 
     def move_and_collide(self, direction: pygame.math.Vector2, speed: float, dt: float):
         # Движение по X
@@ -107,8 +121,7 @@ class Player(pygame.sprite.Sprite):
                     self.hitbox.top = obs.hitbox.bottom
                 self.pos.y = self.hitbox.centery
 
-        # Синхронизируем визуальный спрайт с положением ног
-        self.rect.midbottom = self.hitbox.midbottom
+        self._sync_rect_to_hitbox()
 
     def update(self, dt: float):
         keys = pygame.key.get_pressed()

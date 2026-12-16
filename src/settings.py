@@ -14,4 +14,6 @@ PLAYER_SPEED = 240            # Пикселей в секунду
 SPRINT_SCALE = 1.6
 CROUCHING_SCALE = 0.6
 SPRITE_SCALE = 2              # Во сколько раз увеличить пиксель-арт
-PLAYER_HB_WIDTH = 0.4
+PLAYER_HB_WIDTH = 0.42
+PLAYER_HB_HEIGHT = 0.22  
+PLAYER_HB_OFFSET_Y = 14  
